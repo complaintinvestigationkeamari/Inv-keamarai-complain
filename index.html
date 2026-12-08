@@ -3,710 +3,1149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Complaint Management System — Investigation Police District Keamari</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Complaint & Inquiry Management System — Investigation Police District Keamari</title>
+  <style>
+    :root {
+      --navy: #0b1830;
+      --navy-2: #132547;
+      --gold: #f5b700;
+      --gold-soft: #fff6d6;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --purple: #4f46e5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Login Card */
+    .login-wrap {
+      max-width: 460px;
+      margin: 24px auto;
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(11, 24, 48, 0.12);
+      border: 1px solid var(--border);
+    }
+    .login-top {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 24px 20px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    .badge-pill {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: #7c5800;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .login-body { padding: 20px; }
+
+    /* Header Banner */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 10px 24px rgba(11, 24, 48, 0.14);
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-sub {
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .hero-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .role-chip {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .unit-chip {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button, .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-light { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .stat-card:hover { border-color: #94a3b8; }
+    .stat-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-num { font-size: 28px; font-weight: 800; margin: 4px 0 2px; }
+    .stat-hint { font-size: 11px; color: var(--muted); }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Origin Forum Filter Pills */
+    .forum-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .forum-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .forum-pill.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .forum-pill.overdue-pill {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #fecaca;
+    }
+    .forum-pill.overdue-pill.active {
+      background: var(--red);
+      color: #fff;
+    }
+    .count-badge {
+      background: rgba(15, 23, 42, 0.12);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .forum-pill.active .count-badge {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    /* Filters Bar */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* Complaint Card */
+    .complaint-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .complaint-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .diary-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 3px 9px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .status-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .st-pending { background: var(--amber-soft); color: var(--amber); }
+    .st-progress { background: var(--blue-soft); color: var(--blue); }
+    .st-disposed { background: var(--green-soft); color: var(--green); }
+    .st-overdue { background: var(--red-soft); color: var(--red); }
+
+    .meta-box {
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 13px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 6px 14px;
+    }
+    .small-muted { font-size: 12px; color: var(--muted); }
+    .error-msg {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+    .info-msg {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #bbf7d0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+    }
+    th { background: #f8fafc; font-weight: 800; }
+
+    @media print {
+      .no-print, .action-bar, button, .filters-grid, .forum-row { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card, .complaint-card { box-shadow: none; border: 1px solid #999; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-top">
+      <div class="badge-pill">SINDH POLICE • DISTRICT KEAMARI</div>
+      <h1 style="font-size: 20px; font-weight: 800;">Investigation Complaint Cell</h1>
+      <p style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">
+        Multi-Forum Tracking • 13 Police Stations • 4 DSP Divisions
+      </p>
+    </div>
+    <div class="login-body">
+      <div class="field">
+        <label for="loginEmail">Official Email / Operator ID</label>
+        <input id="loginEmail" type="email" placeholder="complaintinvestigationkeamari@gmail.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" />
+      </div>
+      <button id="loginBtn" class="btn-primary" style="width: 100%; padding: 11px;">
+        Sign In to Portal
+      </button>
+      <div id="loginError" class="error-msg"></div>
+      <p class="small-muted" style="margin-top: 12px;">
+        Admin uses master account; Police Stations & DSP Offices use their Firebase-assigned email & password.
+      </p>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="appView" class="container" style="display: none;">
+    <div class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-sub">INVESTIGATION POLICE • DISTRICT KEAMARI, KARACHI</div>
+          <div class="hero-title">Complaint & Inquiry Management System</div>
+          <div class="hero-meta">
+            <span id="userEmailText"></span>
+            <span id="roleBadge" class="role-chip">ADMIN</span>
+            <span id="unitScopeBadge" class="unit-chip">All 13 PS & 4 DSPs</span>
+          </div>
+        </div>
+        <button id="logoutBtn" class="btn-danger btn-sm no-print">Logout</button>
+      </div>
+
+      <div class="action-bar no-print">
+        <button id="jumpRegisterBtn" class="btn-gold btn-sm">+ Register Complaint</button>
+        <button id="openUnitsModalBtn" class="btn-purple btn-sm">IDs & Units List (13 PS / 4 DSP)</button>
+        <button id="exportCsvBtn" class="btn-green btn-sm">Export CSV</button>
+        <button id="printListBtn" class="btn-light btn-sm">Print Register</button>
+      </div>
+    </div>
+
+    <!-- ANALYTICS CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card" onclick="setQuickFilter('ALL')">
+        <div class="stat-label">Total Complaints</div>
+        <div id="statTotal" class="stat-num" style="color: var(--navy);">0</div>
+        <div class="stat-hint">All Forums & Marked Units</div>
+      </div>
+      <div class="stat-card" onclick="setQuickFilter('SELF_HEARING')">
+        <div class="stat-label">Self / Direct Inquiry</div>
+        <div id="statSelf" class="stat-num" style="color: var(--purple);">0</div>
+        <div class="stat-hint">Direct / Complaint Cell</div>
+      </div>
+      <div class="stat-card" onclick="setQuickFilter('MARKED')">
+        <div class="stat-label">Marked / Forwarded</div>
+        <div id="statMarked" class="stat-num" style="color: var(--amber);">0</div>
+        <div class="stat-hint">13 PS & 4 DSP Divisions</div>
+      </div>
+      <div class="stat-card" onclick="setQuickFilter('PENDING_ACTIVE')">
+        <div class="stat-label">Pending / In Progress</div>
+        <div id="statPending" class="stat-num" style="color: var(--blue);">0</div>
+        <div id="statOverdueHint" class="stat-hint" style="color: var(--red); font-weight: 700;">Overdue Alert: 0</div>
+      </div>
+      <div class="stat-card" onclick="setQuickFilter('DISPOSED')">
+        <div class="stat-label">Disposed / Completed</div>
+        <div id="statDisposed" class="stat-num" style="color: var(--green);">0</div>
+        <div class="stat-hint">Report Submitted / Filed</div>
+      </div>
+    </div>
+
+    <!-- ORIGIN FORUM BREAKDOWN -->
+    <div class="card no-print">
+      <div class="section-title">
+        <span>Origin Forum / Source Breakdown (Click to Filter)</span>
+        <button id="resetAllFiltersBtn" class="btn-light btn-sm">Reset Filters</button>
+      </div>
+      <div id="forumPillsContainer" class="forum-row"></div>
+    </div>
+
+    <!-- REGISTER COMPLAINT FORM (ADMIN ONLY) -->
+    <div id="registerSection" class="card no-print">
+      <div class="section-title">
+        <span>Register & Mark New Complaint</span>
+      </div>
+      <form id="complaintForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="diaryNo">Diary / Reference No. *</label>
+            <input id="diaryNo" type="text" required placeholder="e.g. SP/INV/DK/PCA/001" />
+          </div>
+          <div class="field">
+            <label for="originForum">Received From / Origin Forum *</label>
+            <select id="originForum" required>
+              <option value="">-- Select Source / Forum --</option>
+              <option value="DIG South PCA">DIG South PCA</option>
+              <option value="CMS">CMS</option>
+              <option value="Addl IG Karachi">Addl IG Karachi</option>
+              <option value="PMDU">PMDU</option>
+              <option value="IGP Complaint Cell">IGP Complaint Cell</option>
+              <option value="SSP Investigation Keamari">SSP Investigation Keamari</option>
+              <option value="Court / Justice of Peace">Court / Justice of Peace</option>
+              <option value="Direct / By Hand">Direct / By Hand</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="receivedDate">Date Received *</label>
+            <input id="receivedDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="dueDate">Target / Due Date (Optional)</label>
+            <input id="dueDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="complainantName">Complainant Name *</label>
+            <input id="complainantName" type="text" required placeholder="Full Name" />
+          </div>
+          <div class="field">
+            <label for="contactNumber">Contact Number</label>
+            <input id="contactNumber" type="text" placeholder="03xx-xxxxxxx" />
+          </div>
+          <div class="field">
+            <label for="markedOfficer">Marked Officer (Name & Rank)</label>
+            <input id="markedOfficer" type="text" placeholder="e.g. SI / IO Name" />
+          </div>
+          <div class="field">
+            <label for="dspOffice">DSP Office</label>
+            <select id="dspOffice">
+              <option value="">-- Select DSP Office --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="policeStation">Police Station (PS)</label>
+            <select id="policeStation">
+              <option value="">-- Select Police Station (PS) --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pdfLink">Complaint PDF Link (Drive / URL)</label>
+            <input id="pdfLink" type="url" placeholder="https://drive.google.com/..." />
+          </div>
+        </div>
+        <div class="field">
+          <label for="subject">Complaint Subject / Summary *</label>
+          <input id="subject" type="text" required placeholder="Brief nature of complaint / inquiry" />
+        </div>
+        <div class="field">
+          <label for="instructions">Initial Marking / Instructions</label>
+          <textarea id="instructions" placeholder="Instructions for marked officer, PS, or DSP..."></textarea>
+        </div>
+        <button type="submit" id="saveComplaintBtn" class="btn-primary">Save & Mark Complaint</button>
+        <div id="formError" class="error-msg"></div>
+        <div id="formSuccess" class="info-msg"></div>
+      </form>
+    </div>
+
+    <!-- SEARCH & FILTER COMPLAINTS -->
+    <div class="card no-print">
+      <div class="section-title">
+        <span>Complaints & Inquiries Register</span>
+        <span id="visibleCountLabel" class="small-muted">Showing 0 records</span>
+      </div>
+      <div class="filters-grid">
+        <input id="searchInput" type="text" placeholder="Search diary #, origin, name, officer..." />
+        <select id="unitFilter">
+          <option value="ALL">All Units (13 PS & 4 DSPs)</option>
+        </select>
+        <select id="statusFilter">
+          <option value="ALL">All Statuses</option>
+          <option value="Marked / Pending">Marked / Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Disposed / Completed">Disposed / Completed</option>
+          <option value="Overdue">Overdue Only</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- COMPLAINTS LIST -->
+    <div id="complaintsList"></div>
+  </div>
+
+  <!-- UPDATE MODAL -->
+  <div id="updateModal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div class="section-title">
+        <span>Update Inquiry Progress / Report</span>
+        <button type="button" class="btn-light btn-sm" onclick="closeModal('updateModal')">Close</button>
+      </div>
+      <form id="updateForm">
+        <input type="hidden" id="editDocId" />
+        <div class="field">
+          <label for="editStatus">Current Status</label>
+          <select id="editStatus">
+            <option value="Marked / Pending">Marked / Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Disposed / Completed">Disposed / Completed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editOfficer">Assigned / Dealing Officer</label>
+          <input id="editOfficer" type="text" />
+        </div>
+        <div class="field">
+          <label for="editReportLink">Inquiry Report PDF Link (Drive / URL)</label>
+          <input id="editReportLink" type="url" placeholder="https://drive.google.com/..." />
+        </div>
+        <div class="field">
+          <label for="editRemarks">Progress / Inquiry Findings</label>
+          <textarea id="editRemarks" placeholder="Enter inquiry progress, dates, or disposal summary..."></textarea>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="submit" class="btn-primary">Save Update</button>
+          <button type="button" id="deleteComplaintBtn" class="btn-danger" style="display: none;">Delete Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- UNITS & ACCOUNTS REFERENCE MODAL -->
+  <div id="unitsModal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div class="section-title">
+        <span>13 Police Stations & 4 DSP Divisions (Role Mapping)</span>
+        <button type="button" class="btn-light btn-sm" onclick="closeModal('unitsModal')">Close</button>
+      </div>
+      <p class="small-muted" style="margin-bottom: 10px;">
+        Create matching email accounts in <strong>Firebase Console → Authentication → Users</strong>. Unit accounts automatically see only complaints assigned to their PS or DSP division.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Unit Name</th>
+            <th>Type</th>
+            <th>Suggested Login ID</th>
+          </tr>
+        </thead>
+        <tbody id="unitsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, doc,
-      query, orderBy, onSnapshot, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyA6YuYQca01OesGTRj7NGocpEhBt7MKawY",
+      apiKey: "AIzaSyD46s8J26rW3uB-2S85iL67w779Z22H_sM",
       authDomain: "keamari-complaint-cell.firebaseapp.com",
       projectId: "keamari-complaint-cell",
-      storageBucket: "keamari-complaint-cell.firebasestorage.app",
-      messagingSenderId: "266179394777",
-      appId: "1:266179394777:web:0c415a598460216b1452c8",
-      measurementId: "G-LZL24SREPC"
+      storageBucket: "keamari-complaint-cell.appspot.com",
+      messagingSenderId: "843043188688",
+      appId: "1:843043188688:web:88a991c6e8e26bc5e962b7"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const PS_LIST = [
-      "Keamari PS", "Jackson PS", "Docks PS", "Mochko PS", "Maripur PS",
-      "Sher Shah PS", "SITE-A PS", "SITE-B PS", "Baldia Town PS", "Saeedabad PS",
-      "Ittehad Town PS", "Madina Colony PS", "Pakhtunabad PS"
+    const ADMIN_EMAIL = "complaintinvestigationkeamari@gmail.com";
+
+    const POLICE_STATIONS = [
+      "Mochko",
+      "Docks",
+      "Jackson",
+      "Maripure",
+      "KPT",
+      "Saeedabad",
+      "Madina Colony",
+      "Ittihad Town",
+      "Baldia Town",
+      "SITE A",
+      "SITE B",
+      "Shershah",
+      "Pak Colony"
     ];
 
-    const DSP_LIST = [
-      "SDPO Keamari", "SDPO Baldia", "SDPO SITE", "SDPO Maripur"
+    const DSP_OFFICES = [
+      "DSP SSOIU",
+      "DSP Keamari division",
+      "DSP Site division",
+      "DSP saeedabad division"
     ];
 
-    // Map login emails to roles & jurisdictions (update emails to match Firebase Auth users)
-    const USER_PROFILES = {
-      "admin@keamaripolice.pk": { role: "ADMIN", label: "Admin — Office of SP Investigation, Dist. Keamari", unit: "ALL" },
-      "dsp.keamari@keamaripolice.pk": { role: "DSP", label: "DSP / SDPO Keamari", unit: "SDPO Keamari" },
-      "dsp.baldia@keamaripolice.pk": { role: "DSP", label: "DSP / SDPO Baldia", unit: "SDPO Baldia" },
-      "dsp.site@keamaripolice.pk": { role: "DSP", label: "DSP / SDPO SITE", unit: "SDPO SITE" },
-      "dsp.maripur@keamaripolice.pk": { role: "DSP", label: "DSP / SDPO Maripur", unit: "SDPO Maripur" }
-    };
+    const ORIGIN_FORUMS = [
+      "DIG South PCA",
+      "CMS",
+      "Addl IG Karachi",
+      "PMDU",
+      "IGP Complaint Cell",
+      "SSP Investigation Keamari",
+      "Court / Justice of Peace",
+      "Direct / By Hand",
+      "Other"
+    ];
 
-    PS_LIST.forEach((ps, idx) => {
-      const slug = ps.toLowerCase().replace(/[^a-z0-9]/g, "");
-      USER_PROFILES[`ps.${slug}@keamaripolice.pk`] = {
-        role: "PS",
-        label: `PS — ${ps}`,
-        unit: ps
-      };
-    });
-
-    let currentProfile = null;
+    let currentUser = null;
+    let currentRole = "USER";
+    let assignedUnitName = "";
     let allComplaints = [];
+    let activeForumFilter = "ALL";
     let unsubscribeComplaints = null;
-    let activePrintComplaint = null;
+
+    function slugifyUnit(name) {
+      return name.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
+    }
+
+    function detectUnitFromEmail(email) {
+      if (!email) return "";
+      const lower = email.toLowerCase();
+      for (const dsp of DSP_OFFICES) {
+        const key = dsp.toLowerCase().replace(/\s+/g, "");
+        if (lower.includes(key) || lower.includes(slugifyUnit(dsp))) return dsp;
+      }
+      for (const ps of POLICE_STATIONS) {
+        const clean = ps.toLowerCase().replace(/\s+/g, "");
+        if (lower.includes(clean) || lower.includes(slugifyUnit(ps))) return ps;
+      }
+      return "";
+    }
 
     function populateDropdowns() {
-      const psSelect = document.getElementById("c_ps");
-      const dspSelect = document.getElementById("c_dsp");
-      const filterUnit = document.getElementById("filter_unit");
+      const dspSelect = document.getElementById("dspOffice");
+      const psSelect = document.getElementById("policeStation");
+      const unitFilter = document.getElementById("unitFilter");
+      const tableBody = document.getElementById("unitsTableBody");
 
-      psSelect.innerHTML = `<option value="">-- Select Police Station (PS) --</option>` +
-        PS_LIST.map(ps => `<option value="${ps}">${ps}</option>`).join("");
-
-      dspSelect.innerHTML = `<option value="">-- Select DSP Office --</option>` +
-        DSP_LIST.map(dsp => `<option value="${dsp}">${dsp}</option>`).join("");
-
-      filterUnit.innerHTML = `<option value="ALL">All Units (PS & DSP)</option>` +
-        DSP_LIST.map(d => `<option value="${d}">${d}</option>`).join("") +
-        PS_LIST.map(p => `<option value="${p}">${p}</option>`).join("");
-    }
-
-    function resolveProfile(email) {
-      const normalized = (email || "").trim().toLowerCase();
-      if (USER_PROFILES[normalized]) return USER_PROFILES[normalized];
-      // Fallback: if email contains "dsp", treat as DSP; if "ps", treat as PS; else ADMIN
-      if (normalized.includes("dsp")) return { role: "DSP", label: `DSP Officer (${email})`, unit: "ALL" };
-      if (normalized.includes("ps")) return { role: "PS", label: `PS Officer (${email})`, unit: "ALL" };
-      return { role: "ADMIN", label: `Admin (${email})`, unit: "ALL" };
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      const loginView = document.getElementById("login_view");
-      const portalView = document.getElementById("portal_view");
-
-      if (user) {
-        currentProfile = resolveProfile(user.email);
-        document.getElementById("user_badge").textContent = currentProfile.label;
-        document.getElementById("user_role_pill").textContent = currentProfile.role;
-
-        // Show New Complaint form for ADMIN (and optionally DSP/PS if needed)
-        const createSection = document.getElementById("create_complaint_section");
-        createSection.classList.toggle("hidden", currentProfile.role !== "ADMIN");
-
-        // Lock unit filter for PS/DSP if mapped to specific unit
-        const filterUnit = document.getElementById("filter_unit");
-        if (currentProfile.role !== "ADMIN" && currentProfile.unit !== "ALL") {
-          filterUnit.value = currentProfile.unit;
-        }
-
-        loginView.classList.add("hidden");
-        portalView.classList.remove("hidden");
-        startListeningComplaints();
-      } else {
-        currentProfile = null;
-        if (unsubscribeComplaints) {
-          unsubscribeComplaints();
-          unsubscribeComplaints = null;
-        }
-        loginView.classList.remove("hidden");
-        portalView.classList.add("hidden");
-      }
-    });
-
-    window.handleLogin = async function (e) {
-      e.preventDefault();
-      const email = document.getElementById("login_email").value.trim();
-      const pass = document.getElementById("login_password").value;
-      const errEl = document.getElementById("login_error");
-      errEl.textContent = "";
-
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        errEl.textContent = "Login failed: " + err.message;
-      }
-    };
-
-    window.handleLogout = async function () {
-      await signOut(auth);
-    };
-
-    function startListeningComplaints() {
-      if (unsubscribeComplaints) unsubscribeComplaints();
-      const q = query(collection(db, "complaints"), orderBy("createdAt", "desc"));
-      unsubscribeComplaints = onSnapshot(q, (snapshot) => {
-        allComplaints = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderComplaints();
-      }, (err) => {
-        console.error("Firestore error:", err);
+      DSP_OFFICES.forEach((d) => {
+        dspSelect.add(new Option(d, d));
+        unitFilter.add(new Option(`DSP: ${d}`, d));
       });
-    }
-
-    window.createComplaint = async function (e) {
-      e.preventDefault();
-      const statusMsg = document.getElementById("create_status");
-      statusMsg.textContent = "Saving complaint...";
-
-      const data = {
-        diaryNo: document.getElementById("c_diary").value.trim(),
-        complainantName: document.getElementById("c_complainant").value.trim(),
-        contactNo: document.getElementById("c_contact").value.trim(),
-        subject: document.getElementById("c_subject").value.trim(),
-        assignedPS: document.getElementById("c_ps").value,
-        assignedDSP: document.getElementById("c_dsp").value,
-        markedOfficer: document.getElementById("c_officer").value.trim(),
-        complaintPdfLink: document.getElementById("c_pdf_link").value.trim(),
-        initialRemarks: document.getElementById("c_remarks").value.trim(),
-        status: "Marked / Pending",
-        disposalRemarks: "",
-        inquiryPdfLink: "",
-        updatedBy: currentProfile ? currentProfile.label : "Admin",
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      };
-
-      try {
-        await addDoc(collection(db, "complaints"), data);
-        document.getElementById("complaint_form").reset();
-        statusMsg.textContent = "Complaint recorded & marked successfully.";
-        setTimeout(() => { statusMsg.textContent = ""; }, 4000);
-      } catch (err) {
-        statusMsg.textContent = "Error: " + err.message;
-      }
-    };
-
-    function getFilteredComplaints() {
-      const search = (document.getElementById("filter_search").value || "").trim().toLowerCase();
-      const statusFilter = document.getElementById("filter_status").value;
-      const unitFilter = document.getElementById("filter_unit").value;
-
-      return allComplaints.filter(item => {
-        // Role-based scope when unitFilter is ALL
-        if (currentProfile && currentProfile.role !== "ADMIN" && currentProfile.unit !== "ALL") {
-          const matchesOwnUnit = item.assignedPS === currentProfile.unit || item.assignedDSP === currentProfile.unit;
-          if (!matchesOwnUnit && unitFilter === "ALL") return false;
-        }
-
-        if (unitFilter !== "ALL") {
-          if (item.assignedPS !== unitFilter && item.assignedDSP !== unitFilter) return false;
-        }
-
-        if (statusFilter !== "ALL" && item.status !== statusFilter) return false;
-
-        if (search) {
-          const hay = [
-            item.diaryNo, item.complainantName, item.subject,
-            item.assignedPS, item.assignedDSP, item.markedOfficer, item.status
-          ].join(" ").toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-
-        return true;
+      POLICE_STATIONS.forEach((p) => {
+        psSelect.add(new Option(p, p));
+        unitFilter.add(new Option(`PS: ${p}`, p));
       });
+
+      let idx = 1;
+      let rowsHtml = "";
+      DSP_OFFICES.forEach((d) => {
+        rowsHtml += `<tr><td>${idx++}</td><td>${d}</td><td>DSP Division</td><td>${slugifyUnit(d)}@keamari.inv</td></tr>`;
+      });
+      POLICE_STATIONS.forEach((p) => {
+        rowsHtml += `<tr><td>${idx++}</td><td>PS ${p}</td><td>Police Station</td><td>ps.${slugifyUnit(p)}@keamari.inv</td></tr>`;
+      });
+      tableBody.innerHTML = rowsHtml;
     }
 
-    window.renderComplaints = function () {
-      const list = getFilteredComplaints();
-      const container = document.getElementById("complaints_list");
-      const printBody = document.getElementById("print_register_tbody");
+    function isOverdue(item) {
+      if (item.status === "Disposed / Completed") return false;
+      if (!item.dueDate) return false;
+      const today = new Date().toISOString().slice(0, 10);
+      return item.dueDate < today;
+    }
 
-      document.getElementById("count_total").textContent = allComplaints.length;
-      document.getElementById("count_pending").textContent =
-        allComplaints.filter(x => x.status !== "Inquiry Completed" && x.status !== "Disposed").length;
-      document.getElementById("count_completed").textContent =
-        allComplaints.filter(x => x.status === "Inquiry Completed" || x.status === "Disposed").length;
+    function getScopedComplaints() {
+      if (currentRole === "ADMIN" || !assignedUnitName) return allComplaints;
+      return allComplaints.filter(
+        (c) => c.policeStation === assignedUnitName || c.dspOffice === assignedUnitName
+      );
+    }
 
-      if (!list.length) {
-        container.innerHTML = `<div class="bg-white p-6 rounded-lg shadow text-center text-gray-500">No complaints match the current filter.</div>`;
-        printBody.innerHTML = `<tr><td colspan="7" class="p-3 text-center">No records found.</td></tr>`;
-        return;
-      }
+    function renderAnalyticsAndForums(scoped) {
+      const total = scoped.length;
+      const disposed = scoped.filter((c) => c.status === "Disposed / Completed").length;
+      const pending = scoped.filter((c) => c.status !== "Disposed / Completed").length;
+      const selfCount = scoped.filter((c) => !c.policeStation && !c.dspOffice).length;
+      const markedCount = scoped.filter((c) => c.policeStation || c.dspOffice).length;
+      const overdueCount = scoped.filter((c) => isOverdue(c)).length;
 
-      container.innerHTML = list.map((c, idx) => {
-        const statusColor =
-          c.status === "Inquiry Completed" || c.status === "Disposed"
-            ? "bg-green-100 text-green-800 border-green-300"
-            : c.status === "Under Inquiry"
-            ? "bg-amber-100 text-amber-800 border-amber-300"
-            : "bg-blue-100 text-blue-800 border-blue-300";
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statSelf").textContent = selfCount;
+      document.getElementById("statMarked").textContent = markedCount;
+      document.getElementById("statPending").textContent = pending;
+      document.getElementById("statDisposed").textContent = disposed;
+      document.getElementById("statOverdueHint").textContent = `Overdue Alert: ${overdueCount}`;
 
-        const complaintPdfBtn = c.complaintPdfLink
-          ? `<a href="${escapeAttr(c.complaintPdfLink)}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center px-3 py-1.5 rounded bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
-               View Complaint PDF
-             </a>`
-          : `<span class="text-xs text-gray-400 italic">No Complaint PDF</span>`;
-
-        const inquiryPdfBtn = c.inquiryPdfLink
-          ? `<a href="${escapeAttr(c.inquiryPdfLink)}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center px-3 py-1.5 rounded bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-               View Inquiry Report PDF
-             </a>`
-          : `<span class="text-xs text-gray-400 italic">Inquiry PDF Pending</span>`;
-
-        return `
-          <div class="bg-white rounded-lg shadow border border-gray-200 p-4 space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-2 border-b pb-2">
-              <div>
-                <div class="text-xs text-gray-500 font-medium">#${idx + 1} • Diary / Ref: <span class="font-bold text-gray-800">${escapeHtml(c.diaryNo || "N/A")}</span></div>
-                <h3 class="text-base font-bold text-gray-900 mt-0.5">${escapeHtml(c.subject || "Untitled Complaint")}</h3>
-                <div class="text-xs text-gray-600 mt-0.5">
-                  Complainant: <strong>${escapeHtml(c.complainantName || "-")}</strong>
-                  ${c.contactNo ? ` • Contact: <strong>${escapeHtml(c.contactNo)}</strong>` : ""}
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${statusColor}">
-                ${escapeHtml(c.status || "Marked / Pending")}
-              </span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-gray-50 p-2.5 rounded">
-              <div><span class="text-gray-500">Marked Officer:</span> <strong class="text-gray-800">${escapeHtml(c.markedOfficer || "Unassigned")}</strong></div>
-              <div><span class="text-gray-500">DSP Office:</span> <strong class="text-gray-800">${escapeHtml(c.assignedDSP || "-")}</strong></div>
-              <div><span class="text-gray-500">Police Station:</span> <strong class="text-gray-800">${escapeHtml(c.assignedPS || "-")}</strong></div>
-            </div>
-
-            ${c.initialRemarks ? `<div class="text-xs text-gray-700"><span class="font-semibold">Initial Note:</span> ${escapeHtml(c.initialRemarks)}</div>` : ""}
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div class="flex flex-wrap items-center gap-2">
-                ${complaintPdfBtn}
-                ${inquiryPdfBtn}
-              </div>
-              <div class="flex items-center gap-2">
-                <button onclick="openUpdateModal('${c.id}')"
-                  class="px-3 py-1.5 rounded bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">
-                  Update / Inquiry Report
-                </button>
-                <button onclick="printSingleCase('${c.id}')"
-                  class="px-3 py-1.5 rounded border border-gray-300 bg-white text-gray-800 text-xs font-semibold hover:bg-gray-100">
-                  Print Case
-                </button>
-              </div>
-            </div>
-
-            ${c.disposalRemarks ? `
-              <div class="mt-2 p-2.5 rounded bg-emerald-50 border border-emerald-200 text-xs text-gray-800">
-                <span class="font-bold text-emerald-900">Disposal / Inquiry Remarks:</span> ${escapeHtml(c.disposalRemarks)}
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-
-      printBody.innerHTML = list.map((c, idx) => `
-        <tr class="border-b border-gray-300">
-          <td class="p-2 text-xs">${idx + 1}</td>
-          <td class="p-2 text-xs font-semibold">${escapeHtml(c.diaryNo || "-")}</td>
-          <td class="p-2 text-xs">${escapeHtml(c.complainantName || "-")}<br><span class="text-gray-600">${escapeHtml(c.subject || "")}</span></td>
-          <td class="p-2 text-xs">${escapeHtml(c.markedOfficer || "-")}<br><span class="text-gray-600">${escapeHtml(c.assignedDSP || "")} / ${escapeHtml(c.assignedPS || "")}</span></td>
-          <td class="p-2 text-xs font-semibold">${escapeHtml(c.status || "-")}</td>
-          <td class="p-2 text-xs">${escapeHtml(c.disposalRemarks || "Pending")}</td>
-        </tr>
-      `).join("");
-    };
-
-    window.openUpdateModal = function (id) {
-      const item = allComplaints.find(x => x.id === id);
-      if (!item) return;
-
-      document.getElementById("upd_id").value = item.id;
-      document.getElementById("upd_title").textContent = `Diary #${item.diaryNo || ""} — ${item.subject || ""}`;
-      document.getElementById("upd_status").value = item.status || "Under Inquiry";
-      document.getElementById("upd_officer").value = item.markedOfficer || "";
-      document.getElementById("upd_inquiry_pdf").value = item.inquiryPdfLink || "";
-      document.getElementById("upd_disposal").value = item.disposalRemarks || "";
-      document.getElementById("upd_msg").textContent = "";
-
-      document.getElementById("update_modal").classList.remove("hidden");
-    };
-
-    window.closeUpdateModal = function () {
-      document.getElementById("update_modal").classList.add("hidden");
-    };
-
-    window.saveInquiryUpdate = async function (e) {
-      e.preventDefault();
-      const id = document.getElementById("upd_id").value;
-      const msgEl = document.getElementById("upd_msg");
-      msgEl.textContent = "Saving report...";
-
-      try {
-        await updateDoc(doc(db, "complaints", id), {
-          status: document.getElementById("upd_status").value,
-          markedOfficer: document.getElementById("upd_officer").value.trim(),
-          inquiryPdfLink: document.getElementById("upd_inquiry_pdf").value.trim(),
-          disposalRemarks: document.getElementById("upd_disposal").value.trim(),
-          updatedBy: currentProfile ? currentProfile.label : "Officer",
-          updatedAt: serverTimestamp()
-        });
-        msgEl.textContent = "Saved!";
-        setTimeout(() => closeUpdateModal(), 400);
-      } catch (err) {
-        msgEl.textContent = "Error: " + err.message;
-      }
-    };
-
-    window.printSingleCase = function (id) {
-      const c = allComplaints.find(x => x.id === id);
-      if (!c) return;
-      activePrintComplaint = c;
-
-      document.getElementById("single_print_content").innerHTML = `
-        <div class="border-b-2 border-black pb-2 mb-3 text-center">
-          <h2 class="text-lg font-bold uppercase">Office of the SP Investigation, District Keamari, Karachi</h2>
-          <p class="text-xs">Complaint / Inquiry & Disposal Slip • Printed: ${new Date().toLocaleString()}</p>
-        </div>
-        <table class="w-full border-collapse border border-black text-xs mb-3">
-          <tr>
-            <td class="border border-black p-2 font-bold w-1/4">Diary / Ref No:</td>
-            <td class="border border-black p-2 w-1/4">${escapeHtml(c.diaryNo || "-")}</td>
-            <td class="border border-black p-2 font-bold w-1/4">Current Status:</td>
-            <td class="border border-black p-2 w-1/4 font-bold">${escapeHtml(c.status || "-")}</td>
-          </tr>
-          <tr>
-            <td class="border border-black p-2 font-bold">Complainant:</td>
-            <td class="border border-black p-2">${escapeHtml(c.complainantName || "-")}</td>
-            <td class="border border-black p-2 font-bold">Contact No:</td>
-            <td class="border border-black p-2">${escapeHtml(c.contactNo || "-")}</td>
-          </tr>
-          <tr>
-            <td class="border border-black p-2 font-bold">Marked Officer:</td>
-            <td class="border border-black p-2">${escapeHtml(c.markedOfficer || "-")}</td>
-            <td class="border border-black p-2 font-bold">DSP / PS:</td>
-            <td class="border border-black p-2">${escapeHtml(c.assignedDSP || "-")} / ${escapeHtml(c.assignedPS || "-")}</td>
-          </tr>
-          <tr>
-            <td class="border border-black p-2 font-bold">Subject:</td>
-            <td class="border border-black p-2" colspan="3">${escapeHtml(c.subject || "-")}</td>
-          </tr>
-          <tr>
-            <td class="border border-black p-2 font-bold">Initial Note:</td>
-            <td class="border border-black p-2" colspan="3">${escapeHtml(c.initialRemarks || "-")}</td>
-          </tr>
-          <tr>
-            <td class="border border-black p-2 font-bold">Complaint PDF Link:</td>
-            <td class="border border-black p-2 break-all" colspan="3">${escapeHtml(c.complaintPdfLink || "Not Attached")}</td>
-          </tr>
-          <tr>
-            <td class="border border-black p-2 font-bold">Inquiry Report PDF:</td>
-            <td class="border border-black p-2 break-all" colspan="3">${escapeHtml(c.inquiryPdfLink || "Pending")}</td>
-          </tr>
-          <tr>
-            <td class="border border-black p-2 font-bold">Disposal / Remarks:</td>
-            <td class="border border-black p-2" colspan="3">${escapeHtml(c.disposalRemarks || "Pending")}</td>
-          </tr>
-        </table>
-        <div class="mt-8 flex justify-between text-xs">
-          <div class="border-t border-black pt-1 px-4">Inquiry / Reporting Officer</div>
-          <div class="border-t border-black pt-1 px-4">SDPO / SP Investigation Keamari</div>
-        </div>
+      const pillsWrap = document.getElementById("forumPillsContainer");
+      let html = `
+        <button type="button" class="forum-pill overdue-pill ${activeForumFilter === "OVERDUE" ? "active" : ""}" onclick="setForumFilter('OVERDUE')">
+          Overdue Only <span class="count-badge">${overdueCount}</span>
+        </button>
       `;
-
-      document.body.classList.add("printing-single");
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("printing-single");
-        activePrintComplaint = null;
-      }, 500);
-    };
-
-    window.printRegister = function () {
-      document.getElementById("print_reg_meta").textContent =
-        `Printed by: ${currentProfile ? currentProfile.label : "User"} • Date: ${new Date().toLocaleString()}`;
-      document.body.classList.add("printing-register");
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("printing-register");
-      }, 500);
-    };
+      ORIGIN_FORUMS.forEach((forum) => {
+        const cnt = scoped.filter((c) => c.originForum === forum).length;
+        html += `
+          <button type="button" class="forum-pill ${activeForumFilter === forum ? "active" : ""}" onclick="setForumFilter(${JSON.stringify(forum)})">
+            ${escapeHtml(forum)} <span class="count-badge">${cnt}</span>
+          </button>
+        `;
+      });
+      pillsWrap.innerHTML = html;
+    }
 
     function escapeHtml(str) {
-      return String(str || "")
+      if (!str) return "";
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function escapeAttr(str) {
-      return encodeURI(String(str || "").trim());
+    function renderList() {
+      const scoped = getScopedComplaints();
+      renderAnalyticsAndForums(scoped);
+
+      const searchTerm = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const unitVal = document.getElementById("unitFilter").value;
+      const statusVal = document.getElementById("statusFilter").value;
+
+      const filtered = scoped.filter((item) => {
+        if (activeForumFilter === "OVERDUE" && !isOverdue(item)) return false;
+        if (activeForumFilter !== "ALL" && activeForumFilter !== "OVERDUE" && item.originForum !== activeForumFilter) {
+          return false;
+        }
+        if (unitVal !== "ALL" && item.policeStation !== unitVal && item.dspOffice !== unitVal) {
+          return false;
+        }
+        if (statusVal === "Overdue" && !isOverdue(item)) return false;
+        if (statusVal !== "ALL" && statusVal !== "Overdue" && item.status !== statusVal) return false;
+
+        if (searchTerm) {
+          const blob = [
+            item.diaryNo,
+            item.originForum,
+            item.complainantName,
+            item.contactNumber,
+            item.subject,
+            item.markedOfficer,
+            item.dspOffice,
+            item.policeStation,
+            item.remarks
+          ].join(" ").toLowerCase();
+          if (!blob.includes(searchTerm)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("visibleCountLabel").textContent = `Showing ${filtered.length} of ${scoped.length} records`;
+
+      const listEl = document.getElementById("complaintsList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card" style="text-align: center; color: var(--muted);">No matching complaints found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item, idx) => {
+        const overdueFlag = isOverdue(item);
+        const stClass =
+          item.status === "Disposed / Completed" ? "st-disposed" :
+          overdueFlag ? "st-overdue" :
+          item.status === "In Progress" ? "st-progress" : "st-pending";
+
+        const statusLabel = overdueFlag ? `${item.status} (Overdue)` : (item.status || "Marked / Pending");
+
+        return `
+          <div class="complaint-card">
+            <div class="complaint-top">
+              <div>
+                <span class="diary-tag">#${idx + 1} • Diary / Ref: ${escapeHtml(item.diaryNo || "N/A")}</span>
+                <span class="diary-tag" style="background: #f1f5f9; color: #334155; margin-left: 6px;">
+                  Source: ${escapeHtml(item.originForum || "Unspecified")}
+                </span>
+              </div>
+              <span class="status-badge ${stClass}">${escapeHtml(statusLabel)}</span>
+            </div>
+
+            <h3 style="font-size: 16px; font-weight: 800; margin: 6px 0 4px;">${escapeHtml(item.subject || "")}</h3>
+            <div class="small-muted">
+              Complainant: <strong>${escapeHtml(item.complainantName || "-")}</strong>
+              ${item.contactNumber ? ` • Contact: <strong>${escapeHtml(item.contactNumber)}</strong>` : ""}
+              ${item.receivedDate ? ` • Received: <strong>${escapeHtml(item.receivedDate)}</strong>` : ""}
+              ${item.dueDate ? ` • Due: <strong>${escapeHtml(item.dueDate)}</strong>` : ""}
+            </div>
+
+            <div class="meta-box">
+              <div><strong>Marked Officer:</strong> ${escapeHtml(item.markedOfficer || "Not Assigned")}</div>
+              <div><strong>DSP Office:</strong> ${escapeHtml(item.dspOffice || "Not Assigned")}</div>
+              <div><strong>Police Station:</strong> ${escapeHtml(item.policeStation || "Not Assigned")}</div>
+            </div>
+
+            ${item.instructions ? `<p style="font-size: 13px; margin-bottom: 6px;"><strong>Initial Note:</strong> ${escapeHtml(item.instructions)}</p>` : ""}
+            ${item.remarks ? `<p style="font-size: 13px; margin-bottom: 8px; color: #1e293b;"><strong>Latest Report / Remarks:</strong> ${escapeHtml(item.remarks)}</p>` : ""}
+
+            <div class="small-muted" style="margin-bottom: 10px;">
+              ${item.pdfLink ? `<a href="${escapeHtml(item.pdfLink)}" target="_blank" rel="noopener">Complaint PDF</a>` : "No Complaint PDF"}
+              &nbsp;•&nbsp;
+              ${item.reportLink ? `<a href="${escapeHtml(item.reportLink)}" target="_blank" rel="noopener">Inquiry Report PDF</a>` : "Inquiry PDF Pending"}
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" class="no-print">
+              <button type="button" class="btn-primary btn-sm" onclick="openUpdateModal('${item.id}')">Update / Inquiry Report</button>
+              <button type="button" class="btn-light btn-sm" onclick="window.print()">Print Case</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    window.addEventListener("DOMContentLoaded", populateDropdowns);
+    window.setForumFilter = function(forum) {
+      activeForumFilter = activeForumFilter === forum ? "ALL" : forum;
+      renderList();
+    };
+
+    window.setQuickFilter = function(mode) {
+      const statusEl = document.getElementById("statusFilter");
+      activeForumFilter = "ALL";
+      if (mode === "ALL") {
+        statusEl.value = "ALL";
+      } else if (mode === "PENDING_ACTIVE") {
+        statusEl.value = "ALL";
+      } else if (mode === "DISPOSED") {
+        statusEl.value = "Disposed / Completed";
+      }
+      renderList();
+    };
+
+    window.openUpdateModal = function(docId) {
+      const item = allComplaints.find((c) => c.id === docId);
+      if (!item) return;
+      document.getElementById("editDocId").value = item.id;
+      document.getElementById("editStatus").value = item.status || "Marked / Pending";
+      document.getElementById("editOfficer").value = item.markedOfficer || "";
+      document.getElementById("editReportLink").value = item.reportLink || "";
+      document.getElementById("editRemarks").value = item.remarks || "";
+      document.getElementById("deleteComplaintBtn").style.display = currentRole === "ADMIN" ? "inline-flex" : "none";
+      document.getElementById("updateModal").classList.add("open");
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    // Login
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const errEl = document.getElementById("loginError");
+      errEl.style.display = "none";
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      if (!email || !pass) {
+        errEl.textContent = "Please enter both email and password.";
+        errEl.style.display = "block";
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        errEl.textContent = err.message || "Login failed.";
+        errEl.style.display = "block";
+      }
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (unsubscribeComplaints) unsubscribeComplaints();
+      await signOut(auth);
+    });
+
+    // Save New Complaint
+    document.getElementById("complaintForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("formError");
+      const okEl = document.getElementById("formSuccess");
+      errEl.style.display = "none";
+      okEl.style.display = "none";
+
+      if (currentRole !== "ADMIN") {
+        errEl.textContent = "Only Complaint Cell Admin can register new complaints.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      const payload = {
+        diaryNo: document.getElementById("diaryNo").value.trim(),
+        originForum: document.getElementById("originForum").value,
+        receivedDate: document.getElementById("receivedDate").value,
+        dueDate: document.getElementById("dueDate").value || "",
+        complainantName: document.getElementById("complainantName").value.trim(),
+        contactNumber: document.getElementById("contactNumber").value.trim(),
+        markedOfficer: document.getElementById("markedOfficer").value.trim(),
+        dspOffice: document.getElementById("dspOffice").value,
+        policeStation: document.getElementById("policeStation").value,
+        pdfLink: document.getElementById("pdfLink").value.trim(),
+        subject: document.getElementById("subject").value.trim(),
+        instructions: document.getElementById("instructions").value.trim(),
+        status: "Marked / Pending",
+        remarks: "",
+        reportLink: "",
+        createdBy: currentUser.email,
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        await addDoc(collection(db, "complaints"), payload);
+        e.target.reset();
+        document.getElementById("receivedDate").value = new Date().toISOString().slice(0, 10);
+        okEl.textContent = "Complaint registered and marked successfully.";
+        okEl.style.display = "block";
+      } catch (err) {
+        errEl.textContent = err.message || "Error saving complaint.";
+        errEl.style.display = "block";
+      }
+    });
+
+    // Save Update Modal
+    document.getElementById("updateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const docId = document.getElementById("editDocId").value;
+      if (!docId) return;
+      try {
+        await updateDoc(doc(db, "complaints", docId), {
+          status: document.getElementById("editStatus").value,
+          markedOfficer: document.getElementById("editOfficer").value.trim(),
+          reportLink: document.getElementById("editReportLink").value.trim(),
+          remarks: document.getElementById("editRemarks").value.trim(),
+          updatedAt: serverTimestamp()
+        });
+        closeModal("updateModal");
+      } catch (err) {
+        alert(err.message || "Failed to update record.");
+      }
+    });
+
+    // Delete Complaint (Admin)
+    document.getElementById("deleteComplaintBtn").addEventListener("click", async () => {
+      if (currentRole !== "ADMIN") return;
+      const docId = document.getElementById("editDocId").value;
+      if (!docId) return;
+      if (!confirm("Are you sure you want to permanently delete this complaint record?")) return;
+      try {
+        await deleteDoc(doc(db, "complaints", docId));
+        closeModal("updateModal");
+      } catch (err) {
+        alert(err.message || "Failed to delete record.");
+      }
+    });
+
+    // Export CSV
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = getScopedComplaints();
+      const headers = [
+        "Diary No", "Origin Forum", "Received Date", "Due Date", "Complainant",
+        "Contact", "Subject", "Marked Officer", "DSP Office", "Police Station",
+        "Status", "Remarks"
+      ];
+      const csvLines = [headers.join(",")];
+      rows.forEach((r) => {
+        const vals = [
+          r.diaryNo, r.originForum, r.receivedDate, r.dueDate, r.complainantName,
+          r.contactNumber, r.subject, r.markedOfficer, r.dspOffice, r.policeStation,
+          r.status, r.remarks
+        ].map((v) => `"${String(v || "").replace(/"/g, '""')}"`);
+        csvLines.push(vals.join(","));
+      });
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `keamari_complaints_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("jumpRegisterBtn").addEventListener("click", () => {
+      document.getElementById("registerSection").scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("openUnitsModalBtn").addEventListener("click", () => {
+      document.getElementById("unitsModal").classList.add("open");
+    });
+    document.getElementById("printListBtn").addEventListener("click", () => window.print());
+    document.getElementById("resetAllFiltersBtn").addEventListener("click", () => {
+      activeForumFilter = "ALL";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("unitFilter").value = "ALL";
+      document.getElementById("statusFilter").value = "ALL";
+      renderList();
+    });
+
+    ["searchInput", "unitFilter", "statusFilter"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderList);
+      document.getElementById(id).addEventListener("change", renderList);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        const isAdmin = user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        currentRole = isAdmin ? "ADMIN" : "UNIT";
+        assignedUnitName = isAdmin ? "" : detectUnitFromEmail(user.email);
+
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("appView").style.display = "block";
+        document.getElementById("userEmailText").textContent = user.email;
+        document.getElementById("roleBadge").textContent = currentRole;
+        document.getElementById("registerSection").style.display = isAdmin ? "block" : "none";
+
+        const unitFilterEl = document.getElementById("unitFilter");
+        if (!isAdmin && assignedUnitName) {
+          document.getElementById("unitScopeBadge").textContent = `Scoped to: ${assignedUnitName}`;
+          unitFilterEl.value = assignedUnitName;
+          unitFilterEl.disabled = true;
+        } else {
+          document.getElementById("unitScopeBadge").textContent = "All 13 PS & 4 DSPs";
+          unitFilterEl.disabled = false;
+        }
+
+        const q = query(collection(db, "complaints"), orderBy("createdAt", "desc"));
+        if (unsubscribeComplaints) unsubscribeComplaints();
+        unsubscribeComplaints = onSnapshot(q, (snapshot) => {
+          allComplaints = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderList();
+        }, (err) => {
+          console.error(err);
+        });
+      } else {
+        currentUser = null;
+        allComplaints = [];
+        document.getElementById("appView").style.display = "none";
+        document.getElementById("loginView").style.display = "block";
+      }
+    });
+
+    populateDropdowns();
+    document.getElementById("receivedDate").value = new Date().toISOString().slice(0, 10);
   </script>
-
-  <style>
-    #print_register_area, #single_print_area {
-      display: none;
-    }
-    @media print {
-      .no-print {
-        display: none !important;
-      }
-      body.printing-register #portal_view > *:not(#print_register_area) {
-        display: none !important;
-      }
-      body.printing-register #print_register_area {
-        display: block !important;
-      }
-      body.printing-single #portal_view > *:not(#single_print_area) {
-        display: none !important;
-      }
-      body.printing-single #single_print_area {
-        display: block !important;
-      }
-    }
-  </style>
-</head>
-<body class="bg-slate-100 min-h-screen text-slate-900">
-
-  <!-- LOGIN VIEW -->
-  <div id="login_view" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-xl shadow-lg border border-slate-200 p-6 space-y-5">
-      <div class="text-center border-b pb-4">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Investigation Police District Keamari</div>
-        <h1 class="text-xl font-extrabold text-slate-900 mt-1">Complaint Management System</h1>
-        <p class="text-xs text-slate-500 mt-1">Sign in with your authorized departmental credentials</p>
-      </div>
-
-      <form onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input id="login_email" type="email" required placeholder="e.g. admin@keamaripolice.pk"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input id="login_password" type="password" required placeholder="••••••••"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800" />
-        </div>
-        <div id="login_error" class="text-xs text-red-600 font-medium"></div>
-        <button type="submit"
-          class="w-full py-2.5 rounded-lg bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition">
-          Sign In to Portal
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- PORTAL VIEW -->
-  <div id="portal_view" class="hidden max-w-6xl mx-auto p-4 space-y-5">
-
-    <!-- TOP HEADER -->
-    <header class="no-print bg-slate-900 text-white rounded-xl p-4 shadow flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="text-[11px] uppercase tracking-wider text-slate-300">Investigation Police • District Keamari, Karachi</div>
-        <h1 class="text-lg font-bold">Complaint & Inquiry Management System</h1>
-      </div>
-      <div class="flex items-center gap-3">
-        <div class="text-right">
-          <div id="user_badge" class="text-xs font-semibold"></div>
-          <span id="user_role_pill" class="inline-block px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold"></span>
-        </div>
-        <button onclick="handleLogout()"
-          class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">
-          Logout
-        </button>
-      </div>
-    </header>
-
-    <!-- STATS SUMMARY -->
-    <section class="no-print grid grid-cols-3 gap-3">
-      <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
-        <div class="text-xs text-slate-500 font-medium">Total Complaints</div>
-        <div id="count_total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-      </div>
-      <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
-        <div class="text-xs text-slate-500 font-medium">Pending / In Progress</div>
-        <div id="count_pending" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
-      </div>
-      <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
-        <div class="text-xs text-slate-500 font-medium">Completed / Disposed</div>
-        <div id="count_completed" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
-      </div>
-    </section>
-
-    <!-- NEW COMPLAINT & MARKING FORM (ADMIN) -->
-    <section id="create_complaint_section" class="no-print hidden bg-white rounded-xl shadow border border-slate-200 p-5">
-      <h2 class="text-base font-bold text-slate-900 border-b pb-2 mb-4">Register & Mark New Complaint</h2>
-      <form id="complaint_form" onsubmit="createComplaint(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Diary / Reference No.</label>
-          <input id="c_diary" type="text" required placeholder="e.g. KMR-INV-2026-001"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Complainant Name</label>
-          <input id="c_complainant" type="text" required placeholder="Full Name"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number</label>
-          <input id="c_contact" type="text" placeholder="03xx-xxxxxxx"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-        </div>
-
-        <div class="md:col-span-2">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Complaint Subject / Summary</label>
-          <input id="c_subject" type="text" required placeholder="Brief nature of complaint"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Marked Officer (Name & Rank)</label>
-          <input id="c_officer" type="text" required placeholder="e.g. SI / IO Name"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">DSP Office</label>
-          <select id="c_dsp" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Police Station (PS)</label>
-          <select id="c_ps" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Complaint PDF Link (Drive / URL)</label>
-          <input id="c_pdf_link" type="url" placeholder="https://drive.google.com/..."
-            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-        </div>
-
-        <div class="md:col-span-3">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Marking / Instructions</label>
-          <input id="c_remarks" type="text" placeholder="Instructions for marked officer, PS, or DSP..."
-            class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-        </div>
-
-        <div class="md:col-span-3 flex items-center justify-between pt-1">
-          <span id="create_status" class="text-xs font-semibold text-emerald-700"></span>
-          <button type="submit"
-            class="px-5 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
-            Save & Mark Complaint
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- FILTERS & PRINT REGISTER BAR -->
-    <section class="no-print bg-white rounded-xl shadow border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2 flex-1">
-        <input id="filter_search" type="text" oninput="renderComplaints()" placeholder="Search diary #, name, officer, subject..."
-          class="px-3 py-2 rounded-lg border border-slate-300 text-xs w-full sm:w-60" />
-
-        <select id="filter_unit" onchange="renderComplaints()"
-          class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select>
-
-        <select id="filter_status" onchange="renderComplaints()"
-          class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
-          <option value="ALL">All Statuses</option>
-          <option value="Marked / Pending">Marked / Pending</option>
-          <option value="Under Inquiry">Under Inquiry</option>
-          <option value="Inquiry Completed">Inquiry Completed</option>
-          <option value="Disposed">Disposed</option>
-        </select>
-      </div>
-
-      <button onclick="printRegister()"
-        class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">
-        Print Register / List
-      </button>
-    </section>
-
-    <!-- COMPLAINTS LIST -->
-    <section id="complaints_list" class="no-print space-y-3"></section>
-
-    <!-- SINGLE CASE PRINT AREA -->
-    <div id="single_print_area" class="bg-white p-6 text-black">
-      <div id="single_print_content"></div>
-    </div>
-
-    <!-- FULL REGISTER PRINT AREA -->
-    <div id="print_register_area" class="bg-white p-6 text-black">
-      <div class="border-b-2 border-black pb-2 mb-3 text-center">
-        <h2 class="text-lg font-bold uppercase">Office of the SP Investigation, District Keamari, Karachi</h2>
-        <p class="text-xs font-semibold">Complaints & Inquiry Register</p>
-        <p id="print_reg_meta" class="text-[11px] text-gray-700 mt-0.5"></p>
-      </div>
-      <table class="w-full border-collapse border border-black text-left">
-        <thead>
-          <tr class="bg-gray-200 border-b border-black">
-            <th class="p-2 text-xs border-r border-black">#</th>
-            <th class="p-2 text-xs border-r border-black">Diary #</th>
-            <th class="p-2 text-xs border-r border-black">Complainant & Subject</th>
-            <th class="p-2 text-xs border-r border-black">Officer & Unit</th>
-            <th class="p-2 text-xs border-r border-black">Status</th>
-            <th class="p-2 text-xs">Disposal / Remarks</th>
-          </tr>
-        </thead>
-        <tbody id="print_register_tbody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- UPDATE / INQUIRY REPORT MODAL -->
-  <div id="update_modal" class="no-print hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-5 space-y-4">
-      <div class="flex items-start justify-between border-b pb-2">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Update Status & Inquiry Report</h3>
-          <p id="upd_title" class="text-xs text-slate-600 mt-0.5"></p>
-        </div>
-        <button onclick="closeUpdateModal()" class="text-slate-500 hover:text-slate-900 font-bold text-lg">&times;</button>
-      </div>
-
-      <form onsubmit="saveInquiryUpdate(event)" class="space-y-3 text-sm">
-        <input id="upd_id" type="hidden" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-            <select id="upd_status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
-              <option value="Marked / Pending">Marked / Pending</option>
-              <option value="Under Inquiry">Under Inquiry</option>
-              <option value="Inquiry Completed">Inquiry Completed</option>
-              <option value="Disposed">Disposed</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Marked / Inquiry Officer</label>
-            <input id="upd_officer" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Inquiry Report PDF Link (Drive / URL)</label>
-          <input id="upd_inquiry_pdf" type="url" placeholder="https://drive.google.com/..."
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Inquiry Findings / Disposal Remarks</label>
-          <textarea id="upd_disposal" rows="3" placeholder="Enter inquiry summary or final disposal..."
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
-        </div>
-
-        <div class="flex items-center justify-between pt-2">
-          <span id="upd_msg" class="text-xs font-semibold text-emerald-700"></span>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeUpdateModal()"
-              class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">Cancel</button>
-            <button type="submit"
-              class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
-              Save Report
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
 </body>
 </html>
