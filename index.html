@@ -3,7 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1830" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Keamari Cell" />
   <title>Complaint & Inquiry Management System — Investigation Police District Keamari</title>
+
+  <script>
+    (function setupAppManifestAndIcon() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0b1830"/>
+            <stop offset="100%" stop-color="#1b3564"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+        <rect x="22" y="22" width="468" height="468" rx="94" fill="none" stroke="#f5b700" stroke-width="10" opacity="0.9"/>
+        <path d="M256 96 L388 152 V262 C388 346 332 406 256 426 C180 406 124 346 124 262 V152 Z" fill="#132547" stroke="#f5b700" stroke-width="12"/>
+        <circle cx="256" cy="236" r="54" fill="#f5b700"/>
+        <path d="M256 196 L267 221 L294 224 L273 242 L279 269 L256 255 L233 269 L239 242 L218 224 L245 221 Z" fill="#0b1830"/>
+        <text x="256" y="346" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="2">KEAMARI</text>
+        <text x="256" y="384" text-anchor="middle" fill="#f5b700" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3">COMPLAINT CELL</text>
+      </svg>`;
+
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+      const favicon = document.createElement("link");
+      favicon.rel = "icon";
+      favicon.type = "image/svg+xml";
+      favicon.href = iconUrl;
+      document.head.appendChild(favicon);
+
+      const appleIcon = document.createElement("link");
+      appleIcon.rel = "apple-touch-icon";
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: "Complaint & Inquiry Management System — Keamari",
+        short_name: "Keamari Cell",
+        description: "Investigation Police District Keamari Complaint & Inquiry Management Portal",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#0b1830",
+        theme_color: "#0b1830",
+        icons: [
+          {
+            src: iconUrl,
+            sizes: "192x192 512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = manifestUrl;
+      document.head.appendChild(manifestLink);
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          self.addEventListener("install", (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener("fetch", (event) => {
+            event.respondWith(fetch(event.request));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+  </script>
+
   <style>
     :root {
       --navy: #0b1830;
@@ -24,6 +105,7 @@
       --red: #b91c1c;
       --red-soft: #fee2e2;
       --purple: #4f46e5;
+      --purple-soft: #eef2ff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -145,13 +227,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      transition: transform 0.08s ease, opacity 0.15s ease, box-shadow 0.15s ease;
     }
     button:active { transform: scale(0.98); }
     .btn-primary { background: var(--navy); color: #fff; }
     .btn-gold { background: var(--gold); color: var(--navy); }
     .btn-green { background: #16a34a; color: #fff; }
     .btn-purple { background: var(--purple); color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-light { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
@@ -170,9 +253,16 @@
       padding: 14px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       cursor: pointer;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
     }
-    .stat-card:hover { border-color: #94a3b8; }
+    .stat-card:hover {
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+    .stat-card.active-stat {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 24, 48, 0.12);
+    }
     .stat-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
     .stat-num { font-size: 28px; font-weight: 800; margin: 4px 0 2px; }
     .stat-hint { font-size: 11px; color: var(--muted); }
@@ -277,7 +367,21 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+    }
+    .active-filter-banner {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
     }
 
     /* Complaint Card */
@@ -316,6 +420,16 @@
     .st-progress { background: var(--blue-soft); color: var(--blue); }
     .st-disposed { background: var(--green-soft); color: var(--green); }
     .st-overdue { background: var(--red-soft); color: var(--red); }
+
+    .reopen-alert {
+      background: var(--purple-soft);
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin: 8px 0;
+    }
 
     .meta-box {
       background: #f8fafc;
@@ -446,37 +560,47 @@
       </div>
     </div>
 
-    <!-- ANALYTICS CARDS -->
-    <div class="stats-grid">
-      <div class="stat-card" onclick="setQuickFilter('ALL')">
+    <!-- ANALYTICS CARDS (CLICKABLE TO FILTER & VIEW LIST) -->
+    <div id="statsGrid" class="stats-grid">
+      <div id="cardTotal" class="stat-card active-stat" onclick="setQuickFilter('ALL')">
         <div class="stat-label">Total Complaints</div>
         <div id="statTotal" class="stat-num" style="color: var(--navy);">0</div>
-        <div class="stat-hint">All Forums & Marked Units</div>
+        <div class="stat-hint">Click to view all records</div>
       </div>
-      <div class="stat-card" onclick="setQuickFilter('SELF_HEARING')">
+
+      <div id="cardSelf" class="stat-card admin-only-stat" onclick="setQuickFilter('SELF_INQUIRY')">
         <div class="stat-label">Self / Direct Inquiry</div>
         <div id="statSelf" class="stat-num" style="color: var(--purple);">0</div>
-        <div class="stat-hint">Direct / Complaint Cell</div>
+        <div class="stat-hint">Click to view direct / hearing</div>
       </div>
-      <div class="stat-card" onclick="setQuickFilter('MARKED')">
+
+      <div id="cardMarked" class="stat-card admin-only-stat" onclick="setQuickFilter('MARKED')">
         <div class="stat-label">Marked / Forwarded</div>
         <div id="statMarked" class="stat-num" style="color: var(--amber);">0</div>
-        <div class="stat-hint">13 PS & 4 DSP Divisions</div>
+        <div class="stat-hint">Click to view marked units</div>
       </div>
-      <div class="stat-card" onclick="setQuickFilter('PENDING_ACTIVE')">
+
+      <div id="cardPending" class="stat-card" onclick="setQuickFilter('PENDING_ACTIVE')">
         <div class="stat-label">Pending / In Progress</div>
         <div id="statPending" class="stat-num" style="color: var(--blue);">0</div>
-        <div id="statOverdueHint" class="stat-hint" style="color: var(--red); font-weight: 700;">Overdue Alert: 0</div>
+        <div class="stat-hint">Click to view active cases</div>
       </div>
-      <div class="stat-card" onclick="setQuickFilter('DISPOSED')">
+
+      <div id="cardOverdue" class="stat-card" onclick="setQuickFilter('OVERDUE')">
+        <div class="stat-label">Overdue Cases</div>
+        <div id="statOverdue" class="stat-num" style="color: var(--red);">0</div>
+        <div class="stat-hint" style="color: var(--red); font-weight: 700;">Click to view overdue</div>
+      </div>
+
+      <div id="cardDisposed" class="stat-card" onclick="setQuickFilter('DISPOSED')">
         <div class="stat-label">Disposed / Completed</div>
         <div id="statDisposed" class="stat-num" style="color: var(--green);">0</div>
-        <div class="stat-hint">Report Submitted / Filed</div>
+        <div class="stat-hint">Click to view disposed</div>
       </div>
     </div>
 
-    <!-- ORIGIN FORUM BREAKDOWN -->
-    <div class="card no-print">
+    <!-- ORIGIN FORUM BREAKDOWN (ADMIN ONLY) -->
+    <div id="forumSection" class="card no-print">
       <div class="section-title">
         <span>Origin Forum / Source Breakdown (Click to Filter)</span>
         <button id="resetAllFiltersBtn" class="btn-light btn-sm">Reset Filters</button>
@@ -562,9 +686,9 @@
     </div>
 
     <!-- SEARCH & FILTER COMPLAINTS -->
-    <div class="card no-print">
+    <div id="filterSection" class="card no-print">
       <div class="section-title">
-        <span>Complaints & Inquiries Register</span>
+        <span id="registerHeading">Complaints & Inquiries Register</span>
         <span id="visibleCountLabel" class="small-muted">Showing 0 records</span>
       </div>
       <div class="filters-grid">
@@ -580,17 +704,21 @@
           <option value="Overdue">Overdue Only</option>
         </select>
       </div>
+      <div id="activeFilterBanner" class="active-filter-banner">
+        <span id="activeFilterText"></span>
+        <button type="button" class="btn-light btn-sm" onclick="clearQuickFilter()">Show All</button>
+      </div>
     </div>
 
     <!-- COMPLAINTS LIST -->
     <div id="complaintsList"></div>
   </div>
 
-  <!-- UPDATE MODAL -->
+  <!-- UPDATE MODAL (FOR PROGRESS / DISPOSAL / ADMIN REOPEN) -->
   <div id="updateModal" class="modal-backdrop no-print">
     <div class="modal-box">
       <div class="section-title">
-        <span>Update Inquiry Progress / Report</span>
+        <span id="updateModalTitle">Update Inquiry Progress / Report</span>
         <button type="button" class="btn-light btn-sm" onclick="closeModal('updateModal')">Close</button>
       </div>
       <form id="updateForm">
@@ -603,7 +731,10 @@
             <option value="Disposed / Completed">Disposed / Completed</option>
           </select>
         </div>
-        <div class="field">
+        <div id="disposedLockNote" class="reopen-alert" style="display: none;">
+          This case is marked <strong>Disposed / Completed</strong>. Unit accounts cannot reopen it directly; use <strong>Request Reopen</strong> so Admin can review and reopen it.
+        </div>
+        <div id="editOfficerField" class="field">
           <label for="editOfficer">Assigned / Dealing Officer</label>
           <input id="editOfficer" type="text" />
         </div>
@@ -616,14 +747,87 @@
           <textarea id="editRemarks" placeholder="Enter inquiry progress, dates, or disposal summary..."></textarea>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="submit" class="btn-primary">Save Update</button>
+          <button type="submit" id="saveUpdateBtn" class="btn-primary">Save Update</button>
           <button type="button" id="deleteComplaintBtn" class="btn-danger" style="display: none;">Delete Record</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- UNITS & ACCOUNTS REFERENCE MODAL -->
+  <!-- FORWARD / RE-MARK MODAL (ADMIN ONLY — AFTER SELF HEARING OR RETURN) -->
+  <div id="forwardModal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div class="section-title">
+        <span>Forward / Re-Mark Complaint to Officer or Unit</span>
+        <button type="button" class="btn-light btn-sm" onclick="closeModal('forwardModal')">Close</button>
+      </div>
+      <form id="forwardForm">
+        <input type="hidden" id="fwdDocId" />
+        <p id="fwdCaseSummary" class="small-muted" style="margin-bottom: 10px;"></p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="fwdOfficer">Mark / Forward to Officer (Name & Rank)</label>
+            <input id="fwdOfficer" type="text" placeholder="e.g. SI / IO Name after hearing" />
+          </div>
+          <div class="field">
+            <label for="fwdDsp">Forward to DSP Office (Optional)</label>
+            <select id="fwdDsp">
+              <option value="">-- None / Clear DSP --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fwdPs">Forward to Police Station (Optional)</label>
+            <select id="fwdPs">
+              <option value="">-- None / Clear PS --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fwdDueDate">Updated Target / Due Date (Optional)</label>
+            <input id="fwdDueDate" type="date" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fwdStatus">Set Status After Forwarding</label>
+          <select id="fwdStatus">
+            <option value="Marked / Pending">Marked / Pending</option>
+            <option value="In Progress">In Progress</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fwdInstructions">Forwarding / Hearing Note & Instructions</label>
+          <textarea id="fwdInstructions" placeholder="Enter hearing outcome, reason for return/re-marking, or instructions for next officer/unit..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-gold">Confirm & Forward Complaint</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- REQUEST REOPEN MODAL (UNIT ACCOUNTS FOR DISPOSED CASES) -->
+  <div id="reopenRequestModal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div class="section-title">
+        <span>Request Admin to Reopen Disposed Case</span>
+        <button type="button" class="btn-light btn-sm" onclick="closeModal('reopenRequestModal')">Close</button>
+      </div>
+      <form id="reopenRequestForm">
+        <input type="hidden" id="reqDocId" />
+        <p class="small-muted" style="margin-bottom: 10px;">
+          Disposed cases are locked for unit accounts. Submit a clear reason below; Admin will see this request and can reopen the case.
+        </p>
+        <div class="field">
+          <label for="reopenReason">Reason for Reopening *</label>
+          <textarea id="reopenReason" required placeholder="Explain why this disposed complaint needs to be reopened..."></textarea>
+        </div>
+        <button type="submit" class="btn-purple">Send Reopen Request to Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- UNITS & ACCOUNTS REFERENCE MODAL (ADMIN ONLY) -->
   <div id="unitsModal" class="modal-backdrop no-print">
     <div class="modal-box">
       <div class="section-title">
@@ -724,6 +928,7 @@
     let assignedUnitName = "";
     let allComplaints = [];
     let activeForumFilter = "ALL";
+    let activeStatMode = "ALL";
     let unsubscribeComplaints = null;
 
     function slugifyUnit(name) {
@@ -747,15 +952,19 @@
     function populateDropdowns() {
       const dspSelect = document.getElementById("dspOffice");
       const psSelect = document.getElementById("policeStation");
+      const fwdDsp = document.getElementById("fwdDsp");
+      const fwdPs = document.getElementById("fwdPs");
       const unitFilter = document.getElementById("unitFilter");
       const tableBody = document.getElementById("unitsTableBody");
 
       DSP_OFFICES.forEach((d) => {
         dspSelect.add(new Option(d, d));
+        fwdDsp.add(new Option(d, d));
         unitFilter.add(new Option(`DSP: ${d}`, d));
       });
       POLICE_STATIONS.forEach((p) => {
         psSelect.add(new Option(p, p));
+        fwdPs.add(new Option(p, p));
         unitFilter.add(new Option(`PS: ${p}`, p));
       });
 
@@ -777,27 +986,67 @@
       return item.dueDate < today;
     }
 
+    function isSelfOrDirect(item) {
+      return !item.policeStation && !item.dspOffice;
+    }
+
     function getScopedComplaints() {
-      if (currentRole === "ADMIN" || !assignedUnitName) return allComplaints;
+      if (currentRole === "ADMIN") return allComplaints;
+      if (!assignedUnitName) return [];
       return allComplaints.filter(
         (c) => c.policeStation === assignedUnitName || c.dspOffice === assignedUnitName
       );
+    }
+
+    function highlightStatCard() {
+      const map = {
+        ALL: "cardTotal",
+        SELF_INQUIRY: "cardSelf",
+        MARKED: "cardMarked",
+        PENDING_ACTIVE: "cardPending",
+        OVERDUE: "cardOverdue",
+        DISPOSED: "cardDisposed"
+      };
+      document.querySelectorAll(".stat-card").forEach((el) => el.classList.remove("active-stat"));
+      const targetId = map[activeStatMode] || "cardTotal";
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.classList.add("active-stat");
+
+      const labels = {
+        ALL: "",
+        SELF_INQUIRY: "Filtered by: Self / Direct Inquiry (Hearing / Complaint Cell)",
+        MARKED: "Filtered by: Marked / Forwarded to 13 PS & 4 DSPs",
+        PENDING_ACTIVE: "Filtered by: Pending / In Progress Cases",
+        OVERDUE: "Filtered by: Overdue Cases",
+        DISPOSED: "Filtered by: Disposed / Completed Cases"
+      };
+      const banner = document.getElementById("activeFilterBanner");
+      const textEl = document.getElementById("activeFilterText");
+      if (activeStatMode !== "ALL" || activeForumFilter !== "ALL") {
+        const parts = [];
+        if (labels[activeStatMode]) parts.push(labels[activeStatMode]);
+        if (activeForumFilter !== "ALL") parts.push(`Origin Forum: ${activeForumFilter}`);
+        textEl.textContent = parts.join(" • ");
+        banner.style.display = "flex";
+      } else {
+        banner.style.display = "none";
+      }
     }
 
     function renderAnalyticsAndForums(scoped) {
       const total = scoped.length;
       const disposed = scoped.filter((c) => c.status === "Disposed / Completed").length;
       const pending = scoped.filter((c) => c.status !== "Disposed / Completed").length;
-      const selfCount = scoped.filter((c) => !c.policeStation && !c.dspOffice).length;
-      const markedCount = scoped.filter((c) => c.policeStation || c.dspOffice).length;
+      const selfCount = scoped.filter((c) => isSelfOrDirect(c)).length;
+      const markedCount = scoped.filter((c) => !isSelfOrDirect(c)).length;
       const overdueCount = scoped.filter((c) => isOverdue(c)).length;
 
       document.getElementById("statTotal").textContent = total;
       document.getElementById("statSelf").textContent = selfCount;
       document.getElementById("statMarked").textContent = markedCount;
       document.getElementById("statPending").textContent = pending;
+      document.getElementById("statOverdue").textContent = overdueCount;
       document.getElementById("statDisposed").textContent = disposed;
-      document.getElementById("statOverdueHint").textContent = `Overdue Alert: ${overdueCount}`;
 
       const pillsWrap = document.getElementById("forumPillsContainer");
       let html = `
@@ -828,17 +1077,24 @@
     function renderList() {
       const scoped = getScopedComplaints();
       renderAnalyticsAndForums(scoped);
+      highlightStatCard();
 
       const searchTerm = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const unitVal = document.getElementById("unitFilter").value;
       const statusVal = document.getElementById("statusFilter").value;
 
       const filtered = scoped.filter((item) => {
+        if (activeStatMode === "SELF_INQUIRY" && !isSelfOrDirect(item)) return false;
+        if (activeStatMode === "MARKED" && isSelfOrDirect(item)) return false;
+        if (activeStatMode === "PENDING_ACTIVE" && item.status === "Disposed / Completed") return false;
+        if (activeStatMode === "OVERDUE" && !isOverdue(item)) return false;
+        if (activeStatMode === "DISPOSED" && item.status !== "Disposed / Completed") return false;
+
         if (activeForumFilter === "OVERDUE" && !isOverdue(item)) return false;
         if (activeForumFilter !== "ALL" && activeForumFilter !== "OVERDUE" && item.originForum !== activeForumFilter) {
           return false;
         }
-        if (unitVal !== "ALL" && item.policeStation !== unitVal && item.dspOffice !== unitVal) {
+        if (currentRole === "ADMIN" && unitVal !== "ALL" && item.policeStation !== unitVal && item.dspOffice !== unitVal) {
           return false;
         }
         if (statusVal === "Overdue" && !isOverdue(item)) return false;
@@ -854,7 +1110,9 @@
             item.markedOfficer,
             item.dspOffice,
             item.policeStation,
-            item.remarks
+            item.remarks,
+            item.instructions,
+            item.reopenRequestReason
           ].join(" ").toLowerCase();
           if (!blob.includes(searchTerm)) return false;
         }
@@ -865,27 +1123,61 @@
 
       const listEl = document.getElementById("complaintsList");
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="card" style="text-align: center; color: var(--muted);">No matching complaints found.</div>`;
+        const emptyMsg = currentRole === "ADMIN"
+          ? "No matching complaints found."
+          : `No complaints currently marked to ${assignedUnitName || "your unit"}.`;
+        listEl.innerHTML = `<div class="card" style="text-align: center; color: var(--muted);">${escapeHtml(emptyMsg)}</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map((item, idx) => {
         const overdueFlag = isOverdue(item);
+        const isDisposed = item.status === "Disposed / Completed";
         const stClass =
-          item.status === "Disposed / Completed" ? "st-disposed" :
+          isDisposed ? "st-disposed" :
           overdueFlag ? "st-overdue" :
           item.status === "In Progress" ? "st-progress" : "st-pending";
 
         const statusLabel = overdueFlag ? `${item.status} (Overdue)` : (item.status || "Marked / Pending");
+        const isUnitLockedDisposed = currentRole !== "ADMIN" && isDisposed;
+
+        let actionButtonsHtml = "";
+        if (currentRole === "ADMIN") {
+          actionButtonsHtml = `
+            <button type="button" class="btn-primary btn-sm" onclick="openUpdateModal('${item.id}')">${isDisposed ? "Review / Reopen Case" : "Update / Inquiry Report"}</button>
+            <button type="button" class="btn-gold btn-sm" onclick="openForwardModal('${item.id}')">Forward / Re-Mark</button>
+            <button type="button" class="btn-light btn-sm" onclick="window.print()">Print Case</button>
+          `;
+        } else {
+          if (isUnitLockedDisposed) {
+            actionButtonsHtml = `
+              <button type="button" class="btn-purple btn-sm" onclick="openReopenRequestModal('${item.id}')">Request Reopen (Admin)</button>
+              <button type="button" class="btn-light btn-sm" onclick="window.print()">Print Case</button>
+            `;
+          } else {
+            actionButtonsHtml = `
+              <button type="button" class="btn-primary btn-sm" onclick="openUpdateModal('${item.id}')">Update / Submit Disposal</button>
+              <button type="button" class="btn-light btn-sm" onclick="window.print()">Print Case</button>
+            `;
+          }
+        }
+
+        const reopenBannerHtml = item.reopenRequested
+          ? `<div class="reopen-alert">
+              <strong>Reopen Requested</strong> by ${escapeHtml(item.reopenRequestedBy || "Unit")}: ${escapeHtml(item.reopenRequestReason || "No reason given")}
+            </div>`
+          : "";
 
         return `
           <div class="complaint-card">
             <div class="complaint-top">
               <div>
                 <span class="diary-tag">#${idx + 1} • Diary / Ref: ${escapeHtml(item.diaryNo || "N/A")}</span>
-                <span class="diary-tag" style="background: #f1f5f9; color: #334155; margin-left: 6px;">
-                  Source: ${escapeHtml(item.originForum || "Unspecified")}
-                </span>
+                ${currentRole === "ADMIN" ? `
+                  <span class="diary-tag" style="background: #f1f5f9; color: #334155; margin-left: 6px;">
+                    Source: ${escapeHtml(item.originForum || "Unspecified")}
+                  </span>
+                ` : ""}
               </div>
               <span class="status-badge ${stClass}">${escapeHtml(statusLabel)}</span>
             </div>
@@ -904,8 +1196,9 @@
               <div><strong>Police Station:</strong> ${escapeHtml(item.policeStation || "Not Assigned")}</div>
             </div>
 
-            ${item.instructions ? `<p style="font-size: 13px; margin-bottom: 6px;"><strong>Initial Note:</strong> ${escapeHtml(item.instructions)}</p>` : ""}
+            ${item.instructions ? `<p style="font-size: 13px; margin-bottom: 6px;"><strong>Instructions / Hearing Note:</strong> ${escapeHtml(item.instructions)}</p>` : ""}
             ${item.remarks ? `<p style="font-size: 13px; margin-bottom: 8px; color: #1e293b;"><strong>Latest Report / Remarks:</strong> ${escapeHtml(item.remarks)}</p>` : ""}
+            ${reopenBannerHtml}
 
             <div class="small-muted" style="margin-bottom: 10px;">
               ${item.pdfLink ? `<a href="${escapeHtml(item.pdfLink)}" target="_blank" rel="noopener">Complaint PDF</a>` : "No Complaint PDF"}
@@ -914,8 +1207,7 @@
             </div>
 
             <div style="display: flex; gap: 8px; flex-wrap: wrap;" class="no-print">
-              <button type="button" class="btn-primary btn-sm" onclick="openUpdateModal('${item.id}')">Update / Inquiry Report</button>
-              <button type="button" class="btn-light btn-sm" onclick="window.print()">Print Case</button>
+              ${actionButtonsHtml}
             </div>
           </div>
         `;
@@ -925,17 +1217,34 @@
     window.setForumFilter = function(forum) {
       activeForumFilter = activeForumFilter === forum ? "ALL" : forum;
       renderList();
+      document.getElementById("filterSection").scrollIntoView({ behavior: "smooth" });
     };
 
     window.setQuickFilter = function(mode) {
+      activeStatMode = mode;
       const statusEl = document.getElementById("statusFilter");
-      activeForumFilter = "ALL";
       if (mode === "ALL") {
         statusEl.value = "ALL";
       } else if (mode === "PENDING_ACTIVE") {
         statusEl.value = "ALL";
+      } else if (mode === "OVERDUE") {
+        statusEl.value = "ALL";
       } else if (mode === "DISPOSED") {
         statusEl.value = "Disposed / Completed";
+      } else {
+        statusEl.value = "ALL";
+      }
+      renderList();
+      document.getElementById("filterSection").scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.clearQuickFilter = function() {
+      activeStatMode = "ALL";
+      activeForumFilter = "ALL";
+      document.getElementById("statusFilter").value = "ALL";
+      document.getElementById("searchInput").value = "";
+      if (currentRole === "ADMIN") {
+        document.getElementById("unitFilter").value = "ALL";
       }
       renderList();
     };
@@ -943,13 +1252,55 @@
     window.openUpdateModal = function(docId) {
       const item = allComplaints.find((c) => c.id === docId);
       if (!item) return;
+      const isDisposed = item.status === "Disposed / Completed";
+
       document.getElementById("editDocId").value = item.id;
-      document.getElementById("editStatus").value = item.status || "Marked / Pending";
+      const statusSelect = document.getElementById("editStatus");
+      statusSelect.value = item.status || "Marked / Pending";
+
+      const lockNote = document.getElementById("disposedLockNote");
+      const officerField = document.getElementById("editOfficerField");
+
+      if (currentRole !== "ADMIN") {
+        statusSelect.disabled = isDisposed;
+        lockNote.style.display = isDisposed ? "block" : "none";
+        officerField.style.display = "none";
+      } else {
+        statusSelect.disabled = false;
+        lockNote.style.display = "none";
+        officerField.style.display = "block";
+      }
+
       document.getElementById("editOfficer").value = item.markedOfficer || "";
       document.getElementById("editReportLink").value = item.reportLink || "";
       document.getElementById("editRemarks").value = item.remarks || "";
       document.getElementById("deleteComplaintBtn").style.display = currentRole === "ADMIN" ? "inline-flex" : "none";
       document.getElementById("updateModal").classList.add("open");
+    };
+
+    window.openForwardModal = function(docId) {
+      if (currentRole !== "ADMIN") return;
+      const item = allComplaints.find((c) => c.id === docId);
+      if (!item) return;
+
+      document.getElementById("fwdDocId").value = item.id;
+      document.getElementById("fwdCaseSummary").textContent =
+        `Diary #: ${item.diaryNo || "N/A"} • Complainant: ${item.complainantName || "-"} • Current Status: ${item.status || "Marked / Pending"}`;
+      document.getElementById("fwdOfficer").value = item.markedOfficer || "";
+      document.getElementById("fwdDsp").value = item.dspOffice || "";
+      document.getElementById("fwdPs").value = item.policeStation || "";
+      document.getElementById("fwdDueDate").value = item.dueDate || "";
+      document.getElementById("fwdStatus").value = "Marked / Pending";
+      document.getElementById("fwdInstructions").value = item.instructions || "";
+      document.getElementById("forwardModal").classList.add("open");
+    };
+
+    window.openReopenRequestModal = function(docId) {
+      const item = allComplaints.find((c) => c.id === docId);
+      if (!item) return;
+      document.getElementById("reqDocId").value = item.id;
+      document.getElementById("reopenReason").value = item.reopenRequestReason || "";
+      document.getElementById("reopenRequestModal").classList.add("open");
     };
 
     window.closeModal = function(id) {
@@ -981,7 +1332,7 @@
       await signOut(auth);
     });
 
-    // Save New Complaint
+    // Save New Complaint (Admin Only)
     document.getElementById("complaintForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const errEl = document.getElementById("formError");
@@ -1011,6 +1362,9 @@
         status: "Marked / Pending",
         remarks: "",
         reportLink: "",
+        reopenRequested: false,
+        reopenRequestReason: "",
+        reopenRequestedBy: "",
         createdBy: currentUser.email,
         createdAt: serverTimestamp()
       };
@@ -1031,22 +1385,85 @@
     document.getElementById("updateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const docId = document.getElementById("editDocId").value;
-      if (!docId) return;
+      const item = allComplaints.find((c) => c.id === docId);
+      if (!docId || !item) return;
+
+      const chosenStatus = document.getElementById("editStatus").value;
+      if (currentRole !== "ADMIN" && item.status === "Disposed / Completed" && chosenStatus !== "Disposed / Completed") {
+        alert("Disposed cases cannot be reopened by unit accounts. Please submit a Reopen Request to Admin.");
+        return;
+      }
+
+      const updateData = {
+        status: chosenStatus,
+        reportLink: document.getElementById("editReportLink").value.trim(),
+        remarks: document.getElementById("editRemarks").value.trim(),
+        updatedAt: serverTimestamp(),
+        updatedBy: currentUser.email
+      };
+
+      if (currentRole === "ADMIN") {
+        updateData.markedOfficer = document.getElementById("editOfficer").value.trim();
+        if (chosenStatus !== "Disposed / Completed") {
+          updateData.reopenRequested = false;
+        }
+      }
+
       try {
-        await updateDoc(doc(db, "complaints", docId), {
-          status: document.getElementById("editStatus").value,
-          markedOfficer: document.getElementById("editOfficer").value.trim(),
-          reportLink: document.getElementById("editReportLink").value.trim(),
-          remarks: document.getElementById("editRemarks").value.trim(),
-          updatedAt: serverTimestamp()
-        });
+        await updateDoc(doc(db, "complaints", docId), updateData);
         closeModal("updateModal");
       } catch (err) {
         alert(err.message || "Failed to update record.");
       }
     });
 
-    // Delete Complaint (Admin)
+    // Save Forward / Re-Mark (Admin Only)
+    document.getElementById("forwardForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (currentRole !== "ADMIN") return;
+      const docId = document.getElementById("fwdDocId").value;
+      if (!docId) return;
+
+      try {
+        await updateDoc(doc(db, "complaints", docId), {
+          markedOfficer: document.getElementById("fwdOfficer").value.trim(),
+          dspOffice: document.getElementById("fwdDsp").value,
+          policeStation: document.getElementById("fwdPs").value,
+          dueDate: document.getElementById("fwdDueDate").value || "",
+          status: document.getElementById("fwdStatus").value,
+          instructions: document.getElementById("fwdInstructions").value.trim(),
+          reopenRequested: false,
+          forwardedAt: serverTimestamp(),
+          forwardedBy: currentUser.email
+        });
+        closeModal("forwardModal");
+      } catch (err) {
+        alert(err.message || "Failed to forward complaint.");
+      }
+    });
+
+    // Submit Reopen Request (Unit Accounts)
+    document.getElementById("reopenRequestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const docId = document.getElementById("reqDocId").value;
+      const reason = document.getElementById("reopenReason").value.trim();
+      if (!docId || !reason) return;
+
+      try {
+        await updateDoc(doc(db, "complaints", docId), {
+          reopenRequested: true,
+          reopenRequestReason: reason,
+          reopenRequestedBy: assignedUnitName || currentUser.email,
+          reopenRequestedAt: serverTimestamp()
+        });
+        closeModal("reopenRequestModal");
+        alert("Reopen request sent to Complaint Cell Admin.");
+      } catch (err) {
+        alert(err.message || "Failed to submit reopen request.");
+      }
+    });
+
+    // Delete Complaint (Admin Only)
     document.getElementById("deleteComplaintBtn").addEventListener("click", async () => {
       if (currentRole !== "ADMIN") return;
       const docId = document.getElementById("editDocId").value;
@@ -1094,11 +1511,7 @@
     });
     document.getElementById("printListBtn").addEventListener("click", () => window.print());
     document.getElementById("resetAllFiltersBtn").addEventListener("click", () => {
-      activeForumFilter = "ALL";
-      document.getElementById("searchInput").value = "";
-      document.getElementById("unitFilter").value = "ALL";
-      document.getElementById("statusFilter").value = "ALL";
-      renderList();
+      clearQuickFilter();
     });
 
     ["searchInput", "unitFilter", "statusFilter"].forEach((id) => {
@@ -1113,19 +1526,34 @@
         currentRole = isAdmin ? "ADMIN" : "UNIT";
         assignedUnitName = isAdmin ? "" : detectUnitFromEmail(user.email);
 
+        activeStatMode = "ALL";
+        activeForumFilter = "ALL";
+
         document.getElementById("loginView").style.display = "none";
         document.getElementById("appView").style.display = "block";
         document.getElementById("userEmailText").textContent = user.email;
         document.getElementById("roleBadge").textContent = currentRole;
+
         document.getElementById("registerSection").style.display = isAdmin ? "block" : "none";
+        document.getElementById("jumpRegisterBtn").style.display = isAdmin ? "inline-flex" : "none";
+        document.getElementById("openUnitsModalBtn").style.display = isAdmin ? "inline-flex" : "none";
+        document.getElementById("forumSection").style.display = isAdmin ? "block" : "none";
+
+        document.querySelectorAll(".admin-only-stat").forEach((el) => {
+          el.style.display = isAdmin ? "block" : "none";
+        });
 
         const unitFilterEl = document.getElementById("unitFilter");
-        if (!isAdmin && assignedUnitName) {
-          document.getElementById("unitScopeBadge").textContent = `Scoped to: ${assignedUnitName}`;
-          unitFilterEl.value = assignedUnitName;
-          unitFilterEl.disabled = true;
+        if (!isAdmin) {
+          const unitLabel = assignedUnitName || user.email;
+          document.getElementById("unitScopeBadge").textContent = `Unit Only: ${unitLabel}`;
+          document.getElementById("registerHeading").textContent = `Marked Complaints — ${unitLabel}`;
+          unitFilterEl.style.display = "none";
         } else {
           document.getElementById("unitScopeBadge").textContent = "All 13 PS & 4 DSPs";
+          document.getElementById("registerHeading").textContent = "Complaints & Inquiries Register";
+          unitFilterEl.style.display = "block";
+          unitFilterEl.value = "ALL";
           unitFilterEl.disabled = false;
         }
 
